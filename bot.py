@@ -3,6 +3,12 @@ from discord.ext import commands
 from dotenv import load_dotenv
 import os
 import asyncio
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 # .envからトークン読み込み
 load_dotenv(dotenv_path="ci/.env")
@@ -58,6 +64,12 @@ class MyBot(commands.Bot):
 
     async def on_ready(self):
         print(f"✅ ログイン完了: {self.user}")
+
+    async def on_disconnect(self):
+        logging.getLogger(__name__).warning("Discord Gateway disconnected")
+
+    async def on_resumed(self):
+        logging.getLogger(__name__).info("Discord Gateway resumed")
 
 # --- 起動処理 ---
 async def main():
